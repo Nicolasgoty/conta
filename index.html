@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Controle Financeiro</title>
+
+<style>
+:root{
+    --bg:#121212;
+    --card:#1e1e1e;
+    --item:#2a2a2a;
+    --green:#4CAF50;
+    --red:#e53935;
+    --gray:#666;
+}
+
+body{
+    background:var(--bg);
+    color:white;
+    font-family:Arial, sans-serif;
+    display:flex;
+    justify-content:center;
+}
+
+.container{
+    width:420px;
+    margin:20px;
+}
+
+.card{
+    background:var(--card);
+    padding:18px;
+    border-radius:10px;
+    margin-bottom:15px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:15px;
+}
+
+h2{
+    margin-bottom:10px;
+    font-size:18px;
+}
+
+input, select, button{
+    width:100%;
+    padding:9px;
+    margin-bottom:8px;
+    border:none;
+    border-radius:6px;
+    font-size:14px;
+}
+
+button{
+    cursor:pointer;
+    background:var(--green);
+    color:white;
+}
+
+button.gray{background:var(--gray)}
+button.red{background:var(--red)}
+
+.resumo p{
+    margin:4px 0;
+}
+
+ul{
+    list-style:none;
+    padding:0;
+}
+
+li{
+    background:var(--item);
+    padding:10px;
+    border-radius:8px;
+    margin-bottom:8px;
+}
+
+.conta-topo{
+    display:flex;
+    justify-content:space-between;
+    font-weight:bold;
+}
+
+.categoria{
+    font-size:12px;
+    opacity:.8;
+}
+
+.acoes{
+    display:flex;
+    gap:5px;
+    margin-top:6px;
+}
+
+.acoes button{
+    flex:1;
+    padding:6px;
+    font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>💰 Financeiro Pessoal</h1>
+
+<div class="card resumo">
+<h2>📊 Resumo</h2>
+<div id="resumo"></div>
+</div>
+
+<div class="card">
+<h2>➕ Nova Conta</h2>
+<input id="nomeConta" placeholder="Nome da conta">
+<input id="valorConta" type="number" placeholder="Valor">
+<input id="dataConta" type="date">
+
+<select id="categoriaConta">
+    <option value="">Selecione a categoria</option>
+    <option>Aluguel</option>
+    <option>Condomínio</option>
+    <option>Água</option>
+    <option>Luz</option>
+    <option>Internet</option>
+    <option>Telefone</option>
+    <option>Cartão de Crédito</option>
+    <option>Empréstimo</option>
+    <option>Streaming (Netflix, etc)</option>
+    <option>Academia</option>
+    <option>Transporte</option>
+    <option>Alimentação</option>
+    <option>Saúde</option>
+    <option>Outros</option>
+</select>
+
+<button onclick="addConta()">Adicionar Conta</button>
+</div>
+
+<div class="card">
+<h2>📋 Contas</h2>
+<ul id="listaContas"></ul>
+</div>
+
+<div class="card">
+<h2>💵 Nova Receita</h2>
+<input id="nomeRec" placeholder="Descrição da receita">
+<input id="valorRec" type="number" placeholder="Valor">
+<input id="dataRec" type="date">
+<button onclick="addReceita()">Adicionar Receita</button>
+</div>
+
+</div>
+
+<script>
+let contas = JSON.parse(localStorage.getItem("contas")) || [];
+let receitas = JSON.parse(localStorage.getItem("receitas")) || [];
+
+function salvar(){
+    localStorage.setItem("contas", JSON.stringify(contas));
+    localStorage.setItem("receitas", JSON.stringify(receitas));
+    render();
+}
+
+function render(){
+    let pagar=0, pago=0, recebido=0;
+    listaContas.innerHTML="";
+
+    contas.forEach((c,i)=>{
+        c.status==="pendente" ? pagar+=c.valor : pago+=c.valor;
+
+        listaContas.innerHTML+=`
+        <li>
+            <div class="conta-topo">
+                <span>${c.nome}</span>
+                <span>R$ ${c.valor.toFixed(2)}</span>
+            </div>
+            <div class="categoria">${c.categoria} • ${c.data}</div>
+            <div class="categoria">Status: ${c.status}</div>
+            <div class="acoes">
+                <button class="gray" onclick="pagarConta(${i})">Pagar</button>
+                <button class="red" onclick="removerConta(${i})">Excluir</button>
+            </div>
+        </li>`;
+    });
+
+    receitas.forEach(r=>recebido+=r.valor);
+
+    resumo.innerHTML=`
+        <p>A pagar: R$ ${pagar.toFixed(2)}</p>
+        <p>Pago: R$ ${pago.toFixed(2)}</p>
+        <p>Recebido: R$ ${recebido.toFixed(2)}</p>
+        <p><strong>Saldo: R$ ${(recebido-pago).toFixed(2)}</strong></p>
+    `;
+}
+
+function addConta(){
+    if(!nomeConta.value || !valorConta.value || !dataConta.value || !categoriaConta.value) return;
+
+    contas.push({
+        nome:nomeConta.value,
+        valor:Number(valorConta.value),
+        data:dataConta.value,
+        categoria:categoriaConta.value,
+        status:"pendente"
+    });
+
+    nomeConta.value=valorConta.value=dataConta.value=categoriaConta.value="";
+    salvar();
+}
+
+function pagarConta(i){
+    contas[i].status="pago";
+    salvar();
+}
+
+function removerConta(i){
+    contas.splice(i,1);
+    salvar();
+}
+
+function addReceita(){
+    if(!nomeRec.value || !valorRec.value || !dataRec.value) return;
+
+    receitas.push({
+        nome:nomeRec.value,
+        valor:Number(valorRec.value),
+        data:dataRec.value
+    });
+
+    nomeRec.value=valorRec.value=dataRec.value="";
+    salvar();
+}
+
+render();
+</script>
+
+</body>
+</html>
