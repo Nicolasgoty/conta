@@ -2,238 +2,287 @@
 <html lang="pt-br">
 <head>
 <meta charset="UTF-8">
-<title>Controle Financeiro</title>
+<title>Organizador Financeiro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
 :root{
-    --bg:#121212;
-    --card:#1e1e1e;
-    --item:#2a2a2a;
-    --green:#4CAF50;
-    --red:#e53935;
-    --gray:#666;
+    --bg:#000000;
+    --card:#ffffff;
+    --primary:#2e7dff;
+    --green:#2ecc71;
+    --red:#e74c3c;
+    --gray:#7f8c8d;
 }
 
+*{box-sizing:border-box}
+
 body{
+    margin:0;
     background:var(--bg);
-    color:white;
     font-family:Arial, sans-serif;
-    display:flex;
-    justify-content:center;
+    color:#333;
 }
 
 .container{
-    width:420px;
-    margin:20px;
-}
-
-.card{
-    background:var(--card);
-    padding:18px;
-    border-radius:10px;
-    margin-bottom:15px;
+    max-width:480px;
+    margin:auto;
+    padding:12px;
 }
 
 h1{
     text-align:center;
-    margin-bottom:15px;
+    color:var(--primary);
+    margin-bottom:20px;
+}
+
+.card{
+    background:var(--card);
+    padding:16px;
+    border-radius:14px;
+    margin-bottom:16px;
+    box-shadow:0 4px 10px rgba(0,0,0,.05);
 }
 
 h2{
-    margin-bottom:10px;
-    font-size:18px;
+    font-size:17px;
+    margin-bottom:12px;
+    color:#444;
 }
 
 input, select, button{
     width:100%;
-    padding:9px;
-    margin-bottom:8px;
-    border:none;
-    border-radius:6px;
-    font-size:14px;
+    padding:12px;
+    margin-bottom:10px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    font-size:15px;
 }
 
 button{
-    cursor:pointer;
-    background:var(--green);
+    background:var(--primary);
     color:white;
+    border:none;
+    font-weight:bold;
 }
 
-button.gray{background:var(--gray)}
 button.red{background:var(--red)}
 
-.resumo p{
-    margin:4px 0;
+.status{
+    padding:12px;
+    border-radius:10px;
+    text-align:center;
+    font-weight:bold;
+    margin-bottom:10px;
 }
 
-ul{
-    list-style:none;
-    padding:0;
-}
+.ok{background:#d4edda;color:#155724}
+.alerta{background:#fff3cd;color:#856404}
+.perigo{background:#f8d7da;color:#721c24}
+
+ul{list-style:none;padding:0;margin:0}
 
 li{
-    background:var(--item);
-    padding:10px;
-    border-radius:8px;
-    margin-bottom:8px;
+    padding:12px;
+    border-radius:10px;
+    background:#f9fafb;
+    margin-bottom:10px;
 }
 
-.conta-topo{
+.topo{
     display:flex;
     justify-content:space-between;
     font-weight:bold;
 }
 
-.categoria{
-    font-size:12px;
-    opacity:.8;
+.small{
+    font-size:13px;
+    color:var(--gray);
+    margin-top:4px;
 }
 
 .acoes{
-    display:flex;
-    gap:5px;
-    margin-top:6px;
+    margin-top:10px;
 }
 
 .acoes button{
-    flex:1;
-    padding:6px;
-    font-size:12px;
+    width:100%;
 }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
-<h1>💰 Financeiro Pessoal</h1>
+<h1>💰 Meu Financeiro</h1>
 
-<div class="card resumo">
-<h2>📊 Resumo</h2>
+<!-- ENTRADAS -->
+<div class="card">
+<h2>📥 Entradas</h2>
+<input id="entradaNome" placeholder="Ex: Salário, Extra">
+<input id="entradaValor" type="number" placeholder="Valor">
+<button onclick="addEntrada()">Adicionar Entrada</button>
+<ul id="listaEntradas"></ul>
+</div>
+
+<!-- STATUS -->
+<div class="card">
+<h2>📊 Situação</h2>
+<div id="statusFinanceiro"></div>
 <div id="resumo"></div>
 </div>
 
+<!-- CONTAS -->
 <div class="card">
-<h2>➕ Nova Conta</h2>
-<input id="nomeConta" placeholder="Nome da conta">
-<input id="valorConta" type="number" placeholder="Valor">
-<input id="dataConta" type="date">
-
-<select id="categoriaConta">
-    <option value="">Selecione a categoria</option>
-    <option>Aluguel</option>
-    <option>Condomínio</option>
+<h2>📋 Contas Mensais</h2>
+<input id="contaNome" placeholder="Nome da conta">
+<input id="contaValor" type="number" placeholder="Valor">
+<input id="contaData" type="date">
+<select id="contaCategoria">
+    <option value="">Categoria</option>
+    <option>Moradia</option>
     <option>Água</option>
     <option>Luz</option>
     <option>Internet</option>
     <option>Telefone</option>
-    <option>Cartão de Crédito</option>
-    <option>Empréstimo</option>
-    <option>Streaming (Netflix, etc)</option>
-    <option>Academia</option>
-    <option>Transporte</option>
+    <option>Cartão</option>
     <option>Alimentação</option>
+    <option>Transporte</option>
     <option>Saúde</option>
     <option>Outros</option>
 </select>
-
 <button onclick="addConta()">Adicionar Conta</button>
-</div>
-
-<div class="card">
-<h2>📋 Contas</h2>
 <ul id="listaContas"></ul>
 </div>
 
+<!-- EXTRAS -->
 <div class="card">
-<h2>💵 Nova Receita</h2>
-<input id="nomeRec" placeholder="Descrição da receita">
-<input id="valorRec" type="number" placeholder="Valor">
-<input id="dataRec" type="date">
-<button onclick="addReceita()">Adicionar Receita</button>
+<h2>💸 Gastos Extras</h2>
+<input id="extraNome" placeholder="Ex: Lanche, Mercado">
+<input id="extraValor" type="number" placeholder="Valor">
+<button onclick="addExtra()">Adicionar Gasto</button>
+<ul id="listaExtras"></ul>
 </div>
 
 </div>
 
 <script>
+let entradas = JSON.parse(localStorage.getItem("entradas")) || [];
 let contas = JSON.parse(localStorage.getItem("contas")) || [];
-let receitas = JSON.parse(localStorage.getItem("receitas")) || [];
+let extras = JSON.parse(localStorage.getItem("extras")) || [];
 
 function salvar(){
+    localStorage.setItem("entradas", JSON.stringify(entradas));
     localStorage.setItem("contas", JSON.stringify(contas));
-    localStorage.setItem("receitas", JSON.stringify(receitas));
+    localStorage.setItem("extras", JSON.stringify(extras));
     render();
 }
 
+/* ENTRADAS */
+function addEntrada(){
+    if(!entradaNome.value || !entradaValor.value) return;
+    entradas.push({
+        nome:entradaNome.value,
+        valor:Number(entradaValor.value)
+    });
+    entradaNome.value="";
+    entradaValor.value="";
+    salvar();
+}
+
+/* CONTAS */
+function addConta(){
+    if(!contaNome.value || !contaValor.value || !contaData.value || !contaCategoria.value) return;
+    contas.push({
+        nome:contaNome.value,
+        valor:Number(contaValor.value),
+        data:contaData.value,
+        categoria:contaCategoria.value
+    });
+    contaNome.value=contaValor.value=contaData.value=contaCategoria.value="";
+    salvar();
+}
+
+/* EXTRAS */
+function addExtra(){
+    if(!extraNome.value || !extraValor.value) return;
+    extras.push({
+        nome:extraNome.value,
+        valor:Number(extraValor.value)
+    });
+    extraNome.value="";
+    extraValor.value="";
+    salvar();
+}
+
+function remover(lista, i){
+    lista.splice(i,1);
+    salvar();
+}
+
 function render(){
-    let pagar=0, pago=0, recebido=0;
-    listaContas.innerHTML="";
+    let totalEntradas = entradas.reduce((s,e)=>s+e.valor,0);
+    let totalContas = contas.reduce((s,c)=>s+c.valor,0);
+    let totalExtras = extras.reduce((s,e)=>s+e.valor,0);
+    let gastos = totalContas + totalExtras;
+    let perc = totalEntradas ? (gastos/totalEntradas)*100 : 0;
 
-    contas.forEach((c,i)=>{
-        c.status==="pendente" ? pagar+=c.valor : pago+=c.valor;
-
-        listaContas.innerHTML+=`
+    listaEntradas.innerHTML="";
+    entradas.forEach((e,i)=>{
+        listaEntradas.innerHTML+=`
         <li>
-            <div class="conta-topo">
-                <span>${c.nome}</span>
-                <span>R$ ${c.valor.toFixed(2)}</span>
+            <div class="topo">
+                <span>${e.nome}</span>
+                <span>R$ ${e.valor.toFixed(2)}</span>
             </div>
-            <div class="categoria">${c.categoria} • ${c.data}</div>
-            <div class="categoria">Status: ${c.status}</div>
             <div class="acoes">
-                <button class="gray" onclick="pagarConta(${i})">Pagar</button>
-                <button class="red" onclick="removerConta(${i})">Excluir</button>
+                <button class="red" onclick="remover(entradas,${i})">Excluir</button>
             </div>
         </li>`;
     });
 
-    receitas.forEach(r=>recebido+=r.valor);
+    listaContas.innerHTML="";
+    contas.forEach((c,i)=>{
+        listaContas.innerHTML+=`
+        <li>
+            <div class="topo">
+                <span>${c.nome}</span>
+                <span>R$ ${c.valor.toFixed(2)}</span>
+            </div>
+            <div class="small">${c.categoria} • ${c.data}</div>
+            <div class="acoes">
+                <button class="red" onclick="remover(contas,${i})">Excluir</button>
+            </div>
+        </li>`;
+    });
+
+    listaExtras.innerHTML="";
+    extras.forEach((e,i)=>{
+        listaExtras.innerHTML+=`
+        <li>
+            <div class="topo">
+                <span>${e.nome}</span>
+                <span>R$ ${e.valor.toFixed(2)}</span>
+            </div>
+            <div class="acoes">
+                <button class="red" onclick="remover(extras,${i})">Excluir</button>
+            </div>
+        </li>`;
+    });
 
     resumo.innerHTML=`
-        <p>A pagar: R$ ${pagar.toFixed(2)}</p>
-        <p>Pago: R$ ${pago.toFixed(2)}</p>
-        <p>Recebido: R$ ${recebido.toFixed(2)}</p>
-        <p><strong>Saldo: R$ ${(recebido-pago).toFixed(2)}</strong></p>
+        <p>Entradas: <strong>R$ ${totalEntradas.toFixed(2)}</strong></p>
+        <p>Gastos: <strong>R$ ${gastos.toFixed(2)}</strong></p>
+        <p><strong>Saldo: R$ ${(totalEntradas-gastos).toFixed(2)}</strong></p>
     `;
-}
 
-function addConta(){
-    if(!nomeConta.value || !valorConta.value || !dataConta.value || !categoriaConta.value) return;
-
-    contas.push({
-        nome:nomeConta.value,
-        valor:Number(valorConta.value),
-        data:dataConta.value,
-        categoria:categoriaConta.value,
-        status:"pendente"
-    });
-
-    nomeConta.value=valorConta.value=dataConta.value=categoriaConta.value="";
-    salvar();
-}
-
-function pagarConta(i){
-    contas[i].status="pago";
-    salvar();
-}
-
-function removerConta(i){
-    contas.splice(i,1);
-    salvar();
-}
-
-function addReceita(){
-    if(!nomeRec.value || !valorRec.value || !dataRec.value) return;
-
-    receitas.push({
-        nome:nomeRec.value,
-        valor:Number(valorRec.value),
-        data:dataRec.value
-    });
-
-    nomeRec.value=valorRec.value=dataRec.value="";
-    salvar();
+    if(perc < 70){
+        statusFinanceiro.innerHTML=`<div class="status ok">Situação saudável 🟢</div>`;
+    }else if(perc < 100){
+        statusFinanceiro.innerHTML=`<div class="status alerta">Atenção 🟡</div>`;
+    }else{
+        statusFinanceiro.innerHTML=`<div class="status perigo">Gastos acima do limite 🔴</div>`;
+    }
 }
 
 render();
